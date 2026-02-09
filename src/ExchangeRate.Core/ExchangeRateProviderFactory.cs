@@ -10,12 +10,9 @@ namespace ExchangeRate.Core
     class ExchangeRateProviderFactory : IExchangeRateProviderFactory
     {
         private readonly List<IExchangeRateProvider> _exchangeRateProviders;
-        private readonly IServiceProvider _serviceProvider;
-
-        public ExchangeRateProviderFactory(IEnumerable<IExchangeRateProvider> exchangeRateProviders, IServiceProvider serviceProvider)
+        public ExchangeRateProviderFactory(IEnumerable<IExchangeRateProvider> exchangeRateProviders)
         {
             _exchangeRateProviders = exchangeRateProviders.ToList();
-            _serviceProvider = serviceProvider;
         }
 
         public IExchangeRateProvider GetExchangeRateProvider(ExchangeRateSources source)
@@ -27,21 +24,13 @@ namespace ExchangeRate.Core
                 throw new NotSupportedException($"Source {source} is not supported.");
             }
 
-            return (IExchangeRateProvider)_serviceProvider.GetService(provider.GetType());
+            return provider;
         }
 
         public bool TryGetExchangeRateProviderByCurrency(CurrencyTypes currency, out IExchangeRateProvider provider)
         {
-            var providerType = _exchangeRateProviders.FirstOrDefault(x => x.Currency == currency)?.GetType();
-
-            if (providerType is null)
-            {
-                provider = null;
-                return false;
-            }
-
-            provider = (IExchangeRateProvider)_serviceProvider.GetService(providerType);
-            return true;
+            provider = _exchangeRateProviders.FirstOrDefault(x => x.Currency == currency);
+            return provider != null;
         }
 
         public IEnumerable<ExchangeRateSources> ListExchangeRateSources() => _exchangeRateProviders.Select(x => x.Source);

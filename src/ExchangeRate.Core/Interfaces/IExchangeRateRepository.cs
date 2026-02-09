@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ExchangeRate.Core.Enums;
 
 namespace ExchangeRate.Core.Interfaces
@@ -7,27 +8,28 @@ namespace ExchangeRate.Core.Interfaces
     public interface IExchangeRateRepository
     {
         /// <summary>
-        /// Returns the exchange rate from the <paramref name="fromCurrency"/> to the <paramref name="toCurrency"/> on the given <paramref name="date"/>.
-        /// It will return a previously valid rate, if the database does not contain rate for the specified <paramref name="date"/>.
-        /// It will return NULL if there is no rate at all for the <paramref name="fromCurrency"/> - <paramref name="toCurrency"/> pair.
+        /// Gets a rate directly from persistence.
         /// </summary>
-        decimal? GetRate(CurrencyTypes fromCurrency, CurrencyTypes toCurrency, DateTime date, ExchangeRateSources source, ExchangeRateFrequencies frequency);
+        Task<decimal?> GetRateAsync(
+            CurrencyTypes currency, 
+            DateTime date, 
+            ExchangeRateSources source, 
+            ExchangeRateFrequencies frequency);
+
+        Task<decimal?> GetClosestRateAsync(
+            CurrencyTypes currency, 
+            DateTime date, 
+            ExchangeRateSources source, 
+            ExchangeRateFrequencies frequency);
 
         /// <summary>
-        /// Returns the exchange rate from the <paramref name="fromCurrencyCode"/> to the <paramref name="toCurrencyCode"/> on the given <paramref name="date"/>.
-        /// It will return a previously valid rate, if the database does not contain rate for the specified <paramref name="date"/>.
-        /// It will return NULL if there is no rate at all for the <paramref name="fromCurrencyCode"/> - <paramref name="toCurrencyCode"/> pair.
+        /// Saves a collection of rates to persistence.
         /// </summary>
-        decimal? GetRate(string fromCurrencyCode, string toCurrencyCode, DateTime date, ExchangeRateSources source, ExchangeRateFrequencies frequency);
+        Task SaveRatesAsync(IEnumerable<Entities.ExchangeRate> rates);
 
         /// <summary>
-        /// Updates the exhange rates for the last available day.
+        /// Gets the minimum date available in persistence for a source/frequency.
         /// </summary>
-        void UpdateRates();
-
-        /// <summary>
-        /// Ensures that the database contains all exchange rates after <paramref name="minDate"/>.
-        /// </summary>
-        bool EnsureMinimumDateRange(DateTime minDate, IEnumerable<ExchangeRateSources> exchangeRateSources = null);
+        Task<DateTime?> GetMinDateAsync(ExchangeRateSources source, ExchangeRateFrequencies frequency);
     }
 }

@@ -1,0 +1,16 @@
+  Determining projects to restore...
+C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\src\ExchangeRate.Core\ExchangeRate.Core.csproj : warning NU1903: Package 'Microsoft.Extensions.Caching.Memory' 8.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-qj66-m88j-hmgj [C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\ExchangeRateRefactoring.sln]
+  All projects are up-to-date for restore.
+C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\src\ExchangeRate.Core\ExchangeRate.Core.csproj : warning NU1903: Package 'Microsoft.Extensions.Caching.Memory' 8.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-qj66-m88j-hmgj
+  ExchangeRate.Core -> C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\src\ExchangeRate.Core\bin\Debug\net8.0\ExchangeRate.Core.dll
+  ExchangeRate.Api -> C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\src\ExchangeRate.Api\bin\Debug\net8.0\ExchangeRate.Api.dll
+  ExchangeRate.Tests -> C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\tests\ExchangeRate.Tests\bin\Debug\net8.0\ExchangeRate.Tests.dll
+Test run for C:\Users\Jekuthiel\Documents\Personal Projects\ai-assisted-coding-challenge\tests\ExchangeRate.Tests\bin\Debug\net8.0\ExchangeRate.Tests.dll (.NETCoreApp,Version=v8.0)
+VSTest version 18.0.1 (x64)
+
+Starting test execution, please wait...
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:05.33]     ExchangeRate.Tests.ExchangeRateIntegrationTests.GetRate_VeryOldDateNoData_ReturnsNotFound [SKIP]
+  Skipped ExchangeRate.Tests.ExchangeRateIntegrationTests.GetRate_VeryOldDateNoData_ReturnsNotFound [1 ms]
+
+Passed!  - Failed:     0, Passed:    38, Skipped:     1, Total:    39, Duration: 5 s - ExchangeRate.Tests.dll (net8.0)

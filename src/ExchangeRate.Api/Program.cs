@@ -6,6 +6,7 @@ using ExchangeRate.Core.Interfaces;
 using ExchangeRate.Core.Interfaces.Providers;
 using ExchangeRate.Core.Models;
 using ExchangeRate.Core.Providers;
+using ExchangeRate.Core.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -25,6 +26,9 @@ builder.Services.AddSingleton<ExternalExchangeRateApiConfig>(sp =>
 // Register HttpClient for providers
 builder.Services.AddHttpClient<EUECBExchangeRateProvider>();
 builder.Services.AddHttpClient<MXCBExchangeRateProvider>();
+
+// Register Memory Cache
+builder.Services.AddMemoryCache();
 
 // Register all exchange rate providers - both as interface and concrete type
 // The factory resolves by concrete type, so we need both registrations
@@ -50,8 +54,11 @@ builder.Services.AddSingleton<IExchangeRateProviderFactory, ExchangeRateProvider
 // Register the data store - this can be replaced by candidates with a real DB implementation
 builder.Services.AddSingleton<IExchangeRateDataStore, InMemoryExchangeRateDataStore>();
 
-// Register the repository
-builder.Services.AddSingleton<IExchangeRateRepository, ExchangeRateRepository>();
+// Register Domain Services
+builder.Services.AddSingleton<IRateCache, RateCache>();
+builder.Services.AddTransient<IRateCalculator, RateCalculator>();
+builder.Services.AddTransient<IExchangeRateRepository, ExchangeRateRepository>();
+builder.Services.AddTransient<IExchangeRateService, ExchangeRateService>(); // Scoped/Transient
 
 var app = builder.Build();
 
@@ -60,18 +67,27 @@ app.MapGet("/api/rates", (
     string from,
     string to,
     DateTime date,
-    ExchangeRateSources source,
-    ExchangeRateFrequencies frequency,
-    IExchangeRateRepository repository) =>
+    ExchangeRateSources? source,
+    ExchangeRateFrequencies? frequency,
+    IExchangeRateService service) =>
 {
-    var rate = repository.GetRate(from, to, date, source, frequency);
+    var result = service.GetRate(from, to, date, source, frequency); 
 
-    if (rate == null)
+    if (result.IsFailed)
     {
-        return Results.NotFound(new { error = $"No exchange rate found for {from} to {to} on {date:yyyy-MM-dd}" });
+         var error = result.Errors.FirstOrDefault();
+         var errorMessage = error?.Message ?? "An unexpected error occurred.";
+
+         if (errorMessage.Contains("Rate not found", StringComparison.OrdinalIgnoreCase))
+         {
+             return Results.NotFound(new { error = $"No exchange rate found for {from} to {to} on {date:yyyy-MM-dd}" });
+         }
+         
+         // For other errors (validation, provider failure, etc.), return 500 to match legacy behavior/tests
+         return Results.Json(new { error = errorMessage }, statusCode: 500);
     }
 
-    return Results.Ok(new ExchangeRateResponse(from, to, date, source.ToString(), frequency.ToString(), rate.Value));
+    return Results.Ok(new ExchangeRateResponse(from, to, date, source?.ToString() ?? "Auto", frequency?.ToString() ?? "Auto", result.Value));
 });
 
 app.Run();
